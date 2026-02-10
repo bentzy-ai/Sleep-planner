@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<title>תכנון לינה בר מצווה</title>
+<style>
+    body { font-family: Arial, sans-serif; display: flex; margin: 0; padding: 20px; direction: rtl; }
+    #guestList, #board { padding: 10px; }
+    #guestList { width: 30%; border-right: 1px solid #ccc; }
+    #board { width: 70%; padding-left: 20px; }
+    .guest { cursor: pointer; margin: 5px 0; }
+    .guest.strike { text-decoration: line-through; color: gray; }
+    .phone { display: none; font-size: 0.9em; color: #555; }
+    .board { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .room { width: 100px; height: 60px; border: 1px solid #333; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-direction: column; }
+    .room span { font-size: 0.9em; text-align: center; }
+    button { margin: 5px 0; padding: 5px; }
+    input { width: 80%; margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<div id="guestList">
+    <h2>רשימת אורחים</h2>
+    <input type="text" id="newGuestName" placeholder="שם אורח">
+    <input type="text" id="newGuestPhone" placeholder="טלפון">
+    <button onclick="addGuest()">הוסף אורח</button>
+    <div id="guests"></div>
+</div>
+
+<div id="board">
+    <h2>בית מארח: משפחת בטיטו</h2>
+    <div class="board" id="rooms">
+        <div class="room" onclick="assignGuest(this)"><span>חדר 1</span></div>
+        <div class="room" onclick="assignGuest(this)"><span>חדר 2</span></div>
+        <div class="room" onclick="assignGuest(this)"><span>חדר 3</span></div>
+    </div>
+    <button onclick="addRoom()">הוסף חדר</button>
+    <button onclick="addHost()">הוסף בית מארח</button>
+</div>
+
+<script>
+let guests = [];
+
+function renderGuests() {
+    const container = document.getElementById('guests');
+    container.innerHTML = '';
+    guests.forEach((g, index) => {
+        const div = document.createElement('div');
+        div.className = 'guest' + (g.assigned ? ' strike' : '');
+        div.innerHTML = `${g.name} <div class='phone'>${g.phone}</div>`;
+        div.onclick = () => {
+            const phoneDiv = div.querySelector('.phone');
+            phoneDiv.style.display = phoneDiv.style.display === 'none' ? 'block' : 'none';
+        };
+        container.appendChild(div);
+    });
+}
+
+function addGuest() {
+    const name = document.getElementById('newGuestName').value;
+    const phone = document.getElementById('newGuestPhone').value;
+    if(!name) return;
+    guests.push({name, phone, assigned: false});
+    document.getElementById('newGuestName').value = '';
+    document.getElementById('newGuestPhone').value = '';
+    renderGuests();
+}
+
+function assignGuest(roomDiv) {
+    let name = prompt('הכנס את שם האורח לחדר זה:');
+    if(!name) return;
+    const guest = guests.find(g => g.name === name);
+    if(!guest) { alert('אורח לא נמצא ברשימה'); return; }
+    guest.assigned = true;
+
+    const span = document.createElement('span');
+    span.textContent = guest.name;
+    roomDiv.appendChild(span);
+
+    renderGuests();
+}
+
+function addRoom() {
+    const roomsDiv = document.getElementById('rooms');
+    const div = document.createElement('div');
+    div.className = 'room';
+    div.onclick = () => assignGuest(div);
+    const span = document.createElement('span');
+    span.textContent = 'חדר חדש';
+    div.appendChild(span);
+    roomsDiv.appendChild(div);
+}
+
+function addHost() {
+    const hostName = prompt('שם בית מארח:');
+    if(!hostName) return;
+    const board = document.getElementById('board');
+    const h2 = document.createElement('h2');
+    h2.textContent = `בית מארח: ${hostName}`;
+    const boardDiv = document.createElement('div');
+    boardDiv.className = 'board';
+    boardDiv.id = 'rooms_' + hostName;
+    board.appendChild(h2);
+    board.appendChild(boardDiv);
+}
+
+renderGuests();
+</script>
+
+</body>
+</html>
